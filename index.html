@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MandadoYa · Tu servicio de mandados</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<style>
+:root{
+  --bg:#0a1226; --bg2:#0e1a36; --card:#12203f; --card2:#16294e;
+  --line:#243b6b; --gold:#f2b33d; --gold2:#ffd166; --blue:#2f6bff;
+  --txt:#eef2ff; --mut:#93a3c7; --ok:#34d399; --warn:#fbbf24; --bad:#f87171;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#050a18;font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;color:var(--txt)}
+#phone{max-width:430px;margin:0 auto;min-height:100vh;background:linear-gradient(180deg,#0a1226 0%,#0b1730 100%);display:flex;flex-direction:column;box-shadow:0 0 60px rgba(0,0,0,.6)}
+header{padding:14px 16px 10px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);position:sticky;top:0;background:rgba(10,18,38,.96);z-index:20}
+.brand{display:flex;align-items:center;gap:9px}
+.brand .logo{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,var(--gold),#d98e12);display:flex;align-items:center;justify-content:center;font-size:18px}
+.brand b{font-size:18px;letter-spacing:.3px}
+.brand small{display:block;color:var(--mut);font-size:10px;font-weight:400}
+.role-sw{display:flex;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:3px;gap:2px}
+.role-sw button{border:0;background:transparent;color:var(--mut);font-size:11px;padding:5px 10px;border-radius:16px;cursor:pointer;font-weight:600}
+.role-sw button.on{background:var(--gold);color:#231a04}
+main{flex:1;padding:16px;overflow-x:hidden}
+.bell{position:relative;border:1px solid var(--line);background:var(--card);border-radius:10px;width:34px;height:34px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:15px}
+.bell .n{position:absolute;top:-6px;right:-6px;background:#e5484d;color:#fff;font-size:10px;font-weight:700;border-radius:10px;min-width:16px;height:16px;display:flex;align-items:center;justify-content:center;padding:0 4px}
+h2.sec{font-size:13px;color:var(--mut);text-transform:uppercase;letter-spacing:1.2px;margin:18px 0 10px}
+.hero{background:radial-gradient(120% 120% at 80% 0%,#1b3a75 0%,#0e1c3d 55%,#0a142c 100%);border:1px solid var(--line);border-radius:18px;padding:20px 18px;position:relative;overflow:hidden}
+.hero h1{font-size:26px;line-height:1.15}
+.hero h1 span{color:var(--gold)}
+.hero p{color:var(--mut);font-size:13px;margin-top:8px}
+.pill{display:inline-flex;align-items:center;gap:5px;background:rgba(242,179,61,.13);border:1px solid rgba(242,179,61,.45);color:var(--gold2);font-size:11px;font-weight:600;border-radius:20px;padding:4px 10px;margin-top:12px}
+.flow4{display:flex;justify-content:space-between;margin-top:16px;gap:4px}
+.flow4 div{flex:1;text-align:center;font-size:10px;color:var(--mut)}
+.flow4 .ic{width:40px;height:40px;margin:0 auto 5px;border-radius:12px;background:var(--card2);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:17px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 12px;cursor:pointer;transition:transform .1s}
+.cat:active{transform:scale(.97)}
+.cat .ic{font-size:26px}
+.cat b{display:block;font-size:13px;margin:8px 0 3px}
+.cat small{color:var(--mut);font-size:10.5px;display:block;min-height:26px}
+.cat .go{margin-top:8px;display:inline-block;background:var(--blue);color:#fff;font-size:10.5px;font-weight:700;border-radius:8px;padding:4px 9px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
+label{display:block;font-size:11px;color:var(--mut);margin:12px 0 4px;font-weight:600}
+input,select,textarea{width:100%;background:var(--bg2);border:1px solid var(--line);color:var(--txt);border-radius:10px;padding:10px 12px;font-size:13px;font-family:inherit}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--gold)}
+textarea{resize:vertical;min-height:60px}
+.btn{display:block;width:100%;border:0;border-radius:12px;padding:13px;font-size:14px;font-weight:700;cursor:pointer;margin-top:14px;text-align:center;text-decoration:none}
+.btn-gold{background:linear-gradient(135deg,var(--gold),#e09a17);color:#231a04}
+.btn-blue{background:var(--blue);color:#fff}
+.btn-ghost{background:transparent;border:1px solid var(--line);color:var(--mut)}
+.btn-green{background:var(--ok);color:#052e1f}
+.btn-sm{width:auto;display:inline-block;padding:8px 14px;font-size:12px;margin-top:8px;border-radius:9px}
+.row{display:flex;gap:8px}
+.row>*{flex:1}
+.fare-box{background:var(--bg2);border:1px dashed var(--gold);border-radius:12px;padding:12px;margin-top:14px}
+.fare-box .line{display:flex;justify-content:space-between;font-size:12px;color:var(--mut);padding:3px 0}
+.fare-box .tot{display:flex;justify-content:space-between;font-size:16px;font-weight:800;color:var(--gold2);border-top:1px solid var(--line);margin-top:6px;padding-top:8px}
+.stepper{display:flex;align-items:center;margin:18px 0 6px}
+.step{flex:1;text-align:center;font-size:10px;color:var(--mut);position:relative}
+.step .dot{width:30px;height:30px;margin:0 auto 6px;border-radius:50%;background:var(--card2);border:2px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:13px}
+.step.done .dot{background:var(--gold);border-color:var(--gold);color:#231a04}
+.step.done{color:var(--gold2);font-weight:700}
+.step .bar{position:absolute;top:15px;left:-50%;width:100%;height:3px;background:var(--line);z-index:-1}
+.step.done .bar{background:var(--gold)}
+.step:first-child .bar{display:none}
+.driver{display:flex;align-items:center;gap:12px}
+.driver .av{width:48px;height:48px;border-radius:50%;background:linear-gradient(135deg,#2f6bff,#6aa1ff);display:flex;align-items:center;justify-content:center;font-size:22px}
+.driver b{font-size:14px}
+.driver small{display:block;color:var(--mut);font-size:11px;margin-top:2px}
+.badge{display:inline-block;font-size:10px;font-weight:800;border-radius:7px;padding:3px 8px;letter-spacing:.4px}
+.b-nuevo{background:#e5484d;color:#fff}
+.b-sol{background:#3b5bd6;color:#fff}
+.b-cam{background:var(--warn);color:#231a04}
+.b-ent{background:var(--ok);color:#052e1f}
+.b-can{background:#555;color:#ddd}
+.tag-estado{float:right}
+.mapwrap{background:var(--bg2);border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-top:10px}
+.mapreal{height:240px;width:100%;background:#0c1730;position:relative;z-index:1}
+.mapnote{display:flex;gap:8px;align-items:center;background:rgba(251,191,36,.1);border-top:1px solid rgba(251,191,36,.4);color:var(--warn);font-size:11px;padding:8px 10px}
+.leaflet-container{font-family:inherit}
+.mk{display:flex;align-items:center;justify-content:center;border-radius:50%;color:#fff;font-weight:800;font-size:11px;border:2px solid #fff;box-shadow:0 1px 6px rgba(0,0,0,.5)}
+.ok-hero{text-align:center;padding:26px 10px 10px}
+.ok-hero .ck{width:84px;height:84px;margin:0 auto 14px;border-radius:50%;background:rgba(52,211,153,.12);border:2px solid var(--ok);display:flex;align-items:center;justify-content:center;font-size:40px;color:var(--ok)}
+.ok-hero h2{font-size:21px}
+.ok-hero p{color:var(--mut);font-size:13px;margin-top:8px}
+.stars{display:flex;justify-content:center;gap:8px;margin:14px 0 4px}
+.stars span{font-size:34px;cursor:pointer;color:#3a4a75;transition:transform .1s}
+.stars span.on{color:var(--gold)}
+.stars span:active{transform:scale(1.2)}
+.icn{display:inline-flex;vertical-align:-3px;line-height:0}.icn svg{width:100%;height:100%}
+.driver .av,.rep .av{color:#fff;font-weight:700;font-size:14px}
+.msg{padding:10px 12px;border-radius:12px;margin-bottom:8px;font-size:12.5px;max-width:88%}
+.msg .who{font-size:10px;color:var(--mut);margin-bottom:3px;font-weight:700}
+.msg.them{background:var(--card2);border:1px solid var(--line)}
+.msg.me{background:#1d3a75;border:1px solid #2f549e;margin-left:auto}
+.aviso{display:flex;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px 12px;margin-bottom:8px;font-size:12.5px}
+.aviso .ic{font-size:16px}
+.aviso small{display:block;color:var(--mut);font-size:10px;margin-top:3px}
+.aviso.unread{border-color:var(--gold)}
+.pedido{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:13px;margin-bottom:10px;cursor:pointer}
+.pedido .t{display:flex;justify-content:space-between;align-items:center}
+.pedido b{font-size:13px}
+.pedido small{color:var(--mut);font-size:11px;display:block;margin-top:4px;line-height:1.5}
+.tabs{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap}
+.tabs button{border:1px solid var(--line);background:var(--card);color:var(--mut);font-size:11.5px;font-weight:600;border-radius:10px;padding:8px 12px;cursor:pointer}
+.tabs button.on{background:var(--gold);color:#231a04;border-color:var(--gold)}
+table.zonas{width:100%;border-collapse:collapse;font-size:12px}
+table.zonas th{color:var(--mut);font-size:10px;text-transform:uppercase;text-align:left;padding:6px 4px;border-bottom:1px solid var(--line)}
+table.zonas td{padding:6px 4px;border-bottom:1px solid #1a2a4d}
+table.zonas input{padding:6px 8px;font-size:12px}
+.stat-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 8px;text-align:center}
+.stat b{font-size:19px;display:block;color:var(--gold2)}
+.stat small{color:var(--mut);font-size:10px}
+.modal-bg{position:fixed;inset:0;background:rgba(3,6,16,.75);display:flex;align-items:flex-end;justify-content:center;z-index:50}
+.modal{background:var(--bg2);border:1px solid var(--line);border-radius:18px 18px 0 0;max-width:430px;width:100%;padding:18px;max-height:80vh;overflow-y:auto}
+.modal h3{font-size:15px;margin-bottom:10px}
+.rep{display:flex;align-items:center;gap:11px;padding:11px;border:1px solid var(--line);border-radius:12px;margin-bottom:8px;cursor:pointer;background:var(--card)}
+.rep.sel{border-color:var(--gold);background:rgba(242,179,61,.08)}
+.rep .av{width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,#2f6bff,#6aa1ff);display:flex;align-items:center;justify-content:center;font-size:18px}
+.rep small{color:var(--mut);display:block;font-size:11px;margin-top:2px}
+.note{background:rgba(47,107,255,.1);border:1px solid #2f549e;color:#a9c1f5;font-size:11px;border-radius:10px;padding:9px 11px;margin-top:14px;line-height:1.5}
+.empty{text-align:center;color:var(--mut);font-size:12.5px;padding:30px 10px}
+footer{border-top:1px solid var(--line);display:flex;background:rgba(10,18,38,.97);position:sticky;bottom:0}
+footer button{flex:1;background:transparent;border:0;color:var(--mut);padding:11px 0 13px;font-size:10.5px;cursor:pointer;font-weight:600}
+footer button .ic{display:block;font-size:18px;margin-bottom:3px}
+footer button.on{color:var(--gold2)}
+.backl{background:transparent;border:0;color:var(--gold2);font-size:12px;cursor:pointer;padding:0 0 10px;font-weight:700}
+.demo-bar{background:rgba(242,179,61,.08);border-bottom:1px solid rgba(242,179,61,.3);color:var(--gold2);font-size:10.5px;text-align:center;padding:6px}
+</style>
+</head>
+<body>
+<div id="phone">
+  <div class="demo-bar">DEMO con datos ficticios · todo queda en este navegador</div>
+  <header>
+    <div class="brand">
+      <div class="logo"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="#231a04" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="17" r="3"/><circle cx="18" cy="17" r="3"/><path d="M6 17h5l2.5-9H17"/><path d="M15 4h2.5L19 9"/></svg></div>
+      <div><b id="brand-name">MandadoYa</b><small>Tu servicio de mandados</small></div>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center">
+      <div class="role-sw">
+        <button id="sw-cli" class="on" onclick="setRol('cliente')">Cliente</button>
+        <button id="sw-ope" onclick="setRol('operador')">Operador</button>
+      </div>
+      <div class="bell" onclick="ir('buzon')"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="#f2b33d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg><span class="n" id="bell-n" style="display:none">0</span></div>
+    </div>
+  </header>
+  <main id="app"></main>
+  <footer id="foot"></footer>
+</div>
+<div id="modal-root"></div>
+
+<script>
+/* ==================== ESTADO ==================== */
+const LS='mandadoya_v1';
+const CATS=[
+ {id:'frescos',ic:'basket',nom:'Productos frescos',desc:'Fruta, verdura y súper de tu lista'},
+ {id:'farmacia',ic:'med',nom:'Farmacia',desc:'Medicamentos y artículos de farmacia'},
+ {id:'docs',ic:'file',nom:'Documentos',desc:'Papeles, contratos y trámites'},
+ {id:'paquete',ic:'package',nom:'Paquetería',desc:'Paquetes y cajas hasta 10 kg'},
+];
+const ESTADOS={solicitado:'Solicitado',asignado:'Conductor asignado',en_camino:'En camino',entregado:'Entregado',cancelado:'Cancelado'};
+let S=null;
+const ICONS={
+ bag:'<path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/>',
+ clipboard:'<path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/>',
+ scooter:'<circle cx="6" cy="17" r="3"/><circle cx="18" cy="17" r="3"/><path d="M6 17h5l2.5-9H17"/><path d="M15 4h2.5L19 9"/>',
+ pin:'<path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/>',
+ bell:'<path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/>',
+ basket:'<path d="M5 9l2.5 11h9L19 9"/><path d="M2 9h20"/><path d="M8.5 9l3.5-6 3.5 6"/>',
+ med:'<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>',
+ file:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M9 13h6M9 17h6"/>',
+ package:'<path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/>',
+ inbox:'<polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/>',
+ check:'<path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/>',
+ message:'<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
+ dollar:'<line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>',
+ alert:'<path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>',
+ star:'<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26"/>',
+ home:'<path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>',
+ clock:'<circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 13.5"/>',
+ trash:'<polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',
+ sliders:'<line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/>',
+ map:'<polygon points="1 6 8 3 16 6 23 3 23 18 16 21 8 18 1 21"/><line x1="8" y1="3" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="21"/>',
+ chart:'<line x1="12" y1="20" x2="12" y2="10"/><line x1="18" y1="20" x2="18" y2="4"/><line x1="6" y1="20" x2="6" y2="16"/>',
+ settings:'<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>',
+ zap:'<polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>',
+ send:'<line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/>'
+};
+function ic(n,s){s=s||16;return '<span class="icn" style="width:'+s+'px;height:'+s+'px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+(ICONS[n]||'')+'</svg></span>'}
+
+function baseState(){
+ return {
+  cfg:{negocio:'MandadoYa',whatsapp:'520000000000',tarifaKm:8},
+  zonas:[
+   {id:'z1',nom:'Centro',tarifa:30,km:2},
+   {id:'z2',nom:'Zona Norte',tarifa:45,km:4},
+   {id:'z3',nom:'Zona Sur',tarifa:45,km:4},
+   {id:'z4',nom:'Periferia',tarifa:60,km:7},
+  ],
+  reps:[
+   {id:'r1',nom:'Carlos Méndez',rating:4.8,veh:'Moto',placas:'ABC-1234',ini:'CM'},
+   {id:'r2',nom:'Juan Pérez',rating:4.6,veh:'Moto',placas:'XYZ-7788',ini:'JP'},
+   {id:'r3',nom:'Luisa Hernández',rating:4.9,veh:'Bicicleta',placas:'No aplica',ini:'LH'},
+  ],
+  pedidos:[],mensajes:[],avisos:[],seq:1001,avisoSeq:1
+ };
+}
+function save(){localStorage.setItem(LS,JSON.stringify(S))}
+function load(){
+ try{const r=localStorage.getItem(LS);if(r){S=JSON.parse(r);return}}catch(e){}
+ S=baseState();
+ // pedido de ejemplo para que el panel no arranque vacío
+ const p={id:'M-1001',tipo:'farmacia',desc:'Medicamentos de la receta: paracetamol 500 mg y jarabe para la tos.',rec:'Farmacia San Pablo, Av. Juárez 120, Centro',ent:'Av. Insurgentes Sur 1873, Col. Guadalupe Inn',zonaId:'z1',pago:'Efectivo contra entrega',cliente:'María López',tel:'5512345678',tarifa:46,km:2,estado:'solicitado',creado:Date.now()-2*60000,hist:[{e:'solicitado',ts:Date.now()-2*60000}],cal:0,prog:0,enCaminoTs:0};
+ S.pedidos.push(p);S.seq=1002;
+ S.avisos.push({id:1,para:'operador',ic:'inbox',txt:'Solicitud recibida de María López (Farmacia)',ts:Date.now()-2*60000,leido:false});
+ S.avisoSeq=2;
+ save();
+}
+function hace(ts){const m=Math.max(0,Math.round((Date.now()-ts)/60000));if(m<1)return'justo ahora';if(m===1)return'hace 1 min';if(m<60)return'hace '+m+' min';const h=Math.round(m/60);return h===1?'hace 1 hora':'hace '+h+' horas'}
+function hora(ts){const d=new Date(ts);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')}
+function money(n){return '$'+Number(n).toFixed(2)}
+function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+function catOf(id){return CATS.find(c=>c.id===id)||CATS[0]}
+function zonaOf(id){return S.zonas.find(z=>z.id===id)||S.zonas[0]}
+function repOf(id){return S.reps.find(r=>r.id===id)}
+function avisar(para,ic,txt){S.avisos.unshift({id:S.avisoSeq++,para,ic,txt,ts:Date.now(),leido:false})}
+function badgeEstado(e){
+ const map={solicitado:['b-sol','SOLICITADO'],asignado:['b-cam','ASIGNADO'],en_camino:['b-cam','EN CAMINO'],entregado:['b-ent','ENTREGADO'],cancelado:['b-can','CANCELADO']};
+ const m=map[e]||map.solicitado;return '<span class="badge '+m[0]+'">'+m[1]+'</span>';
+}
+
+/* ==================== NAVEGACIÓN ==================== */
+let rol='cliente',vista='home',pedidoSel=null,catSel='frescos',opTab='solicitudes',starsTmp=0;
+function setRol(r){rol=r;vista=r==='cliente'?'home':'op';opTab='solicitudes';render()}
+function ir(v,arg){vista=v;if(arg)pedidoSel=arg;render();window.scrollTo(0,0)}
+function marcarLeidos(){S.avisos.forEach(a=>{if(a.para===rol)a.leido=true});save()}
+
+/* ==================== CLIENTE ==================== */
+function vHome(){
+ return `
+ <div class="hero">
+   <h1>Encargos <span>rápidos</span><br>en tu zona</h1>
+   <p>Pide un mandado y un conductor lo recoge y lo lleva por ti. Pide · Asigna · Entrega · Sigue el envío.</p>
+   <span class="pill">${ic('zap',12)} Entrega en ~30 min</span>
+   <div class="flow4">
+     <div><div class="ic">${ic('bag',18)}</div>Pide</div>
+     <div><div class="ic">${ic('clipboard',18)}</div>Asigna</div>
+     <div><div class="ic">${ic('scooter',18)}</div>Entrega</div>
+     <div><div class="ic">${ic('pin',18)}</div>Sigue el envío</div>
+   </div>
+ </div>
+ <h2 class="sec">¿Qué necesitas hoy?</h2>
+ <div class="grid2">
+  ${CATS.map(c=>`
+   <div class="cat" onclick="catSel='${c.id}';ir('solicitar')">
+     <div class="ic">${ic(c.ic,26)}</div><b>${c.nom}</b><small>${c.desc}</small>
+     <span class="go">Solicitar ahora →</span>
+   </div>`).join('')}
+ </div>
+ <div class="note">Demo: las solicitudes llegan al Panel de Operador de esta misma app. Cambia de rol arriba a la derecha para verlo.</div>`;
+}
+
+function vSolicitar(){
+ const c=catOf(catSel);
+ const zonas=S.zonas.map((z,i)=>`<option value="${z.id}" ${i===0?'selected':''}>${esc(z.nom)} · ${money(z.tarifa)}</option>`).join('');
+ return `
+ <button class="backl" onclick="ir('home')">← Volver</button>
+ <div class="card">
+  <div style="display:flex;align-items:center;gap:10px;margin-bottom:4px">
+    <div style="font-size:22px;color:var(--gold)">${ic('scooter',22)}</div><b>Nuevo mandado</b>
+  </div>
+  <label>Tipo de mandado</label>
+  <select id="f-tipo">
+    ${CATS.map(x=>`<option value="${x.id}" ${x.id===catSel?'selected':''}>${x.nom}</option>`).join('')}
+  </select>
+  <label>¿Qué te llevamos?</label>
+  <textarea id="f-desc" placeholder="Ej. Medicamentos de la receta, lista del súper, sobre con documentos..."></textarea>
+  <label>Dirección de recolección</label>
+  <input id="f-rec" placeholder="Ej. Farmacia San Pablo, Av. Juárez 120">
+  <label>Dirección de entrega</label>
+  <input id="f-ent" placeholder="Ej. Av. Insurgentes Sur 1873, Col. Guadalupe Inn">
+  <label>Zona de entrega</label>
+  <select id="f-zona" onchange="calcTarifa()">${zonas}</select>
+  <label>Forma de pago</label>
+  <select id="f-pago">
+    <option>Efectivo contra entrega</option>
+    <option>Tarjeta (simulado)</option>
+    <option>Transferencia (simulado)</option>
+  </select>
+  <div class="row">
+    <div><label>Tu nombre</label><input id="f-nom" placeholder="Nombre completo"></div>
+    <div><label>Tu teléfono</label><input id="f-tel" placeholder="10 dígitos" inputmode="tel"></div>
+  </div>
+  <div class="fare-box" id="fare"></div>
+  <button class="btn btn-gold" onclick="crearPedido()">Solicitar mandado</button>
+ </div>`;
+}
+function calcTarifa(){
+ const z=zonaOf(document.getElementById('f-zona')?.value);
+ if(!z)return;
+ const km=z.km, porKm=km*S.cfg.tarifaKm, tot=z.tarifa+porKm;
+ document.getElementById('fare').innerHTML=`
+  <div class="line"><span>Tarifa base · ${esc(z.nom)}</span><span>${money(z.tarifa)}</span></div>
+  <div class="line"><span>Distancia aprox. ${km} km × ${money(S.cfg.tarifaKm)}/km</span><span>${money(porKm)}</span></div>
+  <div class="tot"><span>Total estimado</span><span>${money(tot)}</span></div>`;
+}
+function crearPedido(){
+ const g=id=>document.getElementById(id).value.trim();
+ const desc=g('f-desc'),rec=g('f-rec'),ent=g('f-ent'),nom=g('f-nom'),tel=g('f-tel');
+ if(!desc||!rec||!ent||!nom||!tel){alert('Completa todos los campos para solicitar tu mandado.');return}
+ const z=zonaOf(g('f-zona'));
+ catSel=g('f-tipo')||catSel;
+ const p={id:'M-'+(S.seq++),tipo:catSel,desc,rec,ent,zonaId:z.id,pago:g('f-pago'),cliente:nom,tel,
+  tarifa:z.tarifa+z.km*S.cfg.tarifaKm,km:z.km,estado:'solicitado',creado:Date.now(),
+  hist:[{e:'solicitado',ts:Date.now()}],cal:0,prog:0,enCaminoTs:0};
+ S.pedidos.unshift(p);
+ avisar('operador','inbox','Solicitud recibida de '+nom+' ('+catOf(catSel).nom+')');
+ avisar('cliente','check','Recibimos tu solicitud '+p.id+'. Te avisamos cuando un conductor la tome.');
+ save();ir('tracking',p.id);
+}
+
+/* ---- mapa SVG simulado ---- */
+const RUTA=[[70,55],[70,120],[180,120],[180,185],[285,185]];
+function puntoRuta(t){
+ const segs=[];let tot=0;
+ for(let i=0;i<RUTA.length-1;i++){const[a,b]=[RUTA[i],RUTA[i+1]];const d=Math.hypot(b[0]-a[0],b[1]-a[1]);segs.push(d);tot+=d}
+ let x=t*tot;
+ for(let i=0;i<segs.length;i++){if(x<=segs[i]){const[a,b]=[RUTA[i],RUTA[i+1]];const k=segs[i]?x/segs[i]:0;return[a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k]}x-=segs[i]}
+ return RUTA[RUTA.length-1];
+}
+function mapaSVG(p,prog){
+ const[cx,cy]=puntoRuta(prog);
+ const path=RUTA.map((pt,i)=>(i?'L':'M')+pt[0]+' '+pt[1]).join(' ');
+ let calles='';
+ for(let i=1;i<6;i++){calles+=`<line x1="${i*60}" y1="0" x2="${i*60}" y2="240" stroke="#1a2a4d" stroke-width="1"/>`}
+ for(let i=1;i<4;i++){calles+=`<line x1="0" y1="${i*60}" x2="360" y2="${i*60}" stroke="#1a2a4d" stroke-width="1"/>`}
+ return `<svg viewBox="0 0 360 240" width="100%" style="display:block;background:#0c1730">
+  ${calles}
+  <rect x="20" y="20" width="30" height="22" rx="3" fill="#16294e"/><rect x="95" y="70" width="42" height="28" rx="3" fill="#16294e"/>
+  <rect x="210" y="60" width="50" height="30" rx="3" fill="#16294e"/><rect x="90" y="150" width="46" height="26" rx="3" fill="#16294e"/>
+  <rect x="230" y="130" width="34" height="24" rx="3" fill="#16294e"/><rect x="300" y="70" width="36" height="26" rx="3" fill="#16294e"/>
+  <path d="${path}" stroke="#f2b33d" stroke-width="3" fill="none" stroke-dasharray="6 5" opacity=".9"/>
+  <circle cx="70" cy="55" r="9" fill="#2f6bff"/><text x="70" y="59" text-anchor="middle" font-size="10" fill="#fff">A</text>
+  <text x="70" y="40" text-anchor="middle" font-size="9" fill="#93a3c7">Recolección</text>
+  <circle cx="285" cy="185" r="9" fill="#f2b33d"/><text x="285" y="189" text-anchor="middle" font-size="10" fill="#231a04">B</text>
+  <text x="285" y="212" text-anchor="middle" font-size="9" fill="#93a3c7">Entrega</text>
+  ${prog>0?`<circle cx="${cx}" cy="${cy}" r="11" fill="#0a1226" stroke="#f2b33d" stroke-width="2"/><circle cx="${cx-4}" cy="${cy+3}" r="2.2" fill="#f2b33d"/><circle cx="${cx+4}" cy="${cy+3}" r="2.2" fill="#f2b33d"/><path d="M ${cx-4} ${cy+3} L ${cx} ${cy-3} L ${cx+4} ${cy+3}" stroke="#f2b33d" stroke-width="1.6" fill="none"/>`:''}
+ </svg>`;
+}
+function progPedido(p){
+ if(p.estado!=='en_camino')return p.estado==='entregado'?1:0;
+ const el=(Date.now()-p.enCaminoTs)/1000;
+ return Math.min(1,el/90); // 90 s simulan el trayecto completo
+}
+
+/* ---- mapa real: Leaflet + OpenStreetMap (gratis, sin API key); si falla, se usa el mapa dibujado ---- */
+const GEO={A:[16.1760,-95.1945],B:[16.1690,-95.1790],centro:[16.1725,-95.1865],
+ RUTA:[[16.1760,-95.1945],[16.1760,-95.1880],[16.1725,-95.1880],[16.1725,-95.1790],[16.1690,-95.1790]]};
+function puntoGeo(t){
+ const R=GEO.RUTA,segs=[];let tot=0;
+ for(let i=0;i<R.length-1;i++){const d=Math.hypot(R[i+1][0]-R[i][0],R[i+1][1]-R[i][1]);segs.push(d);tot+=d}
+ let x=Math.max(0,Math.min(1,t))*tot;
+ for(let i=0;i<segs.length;i++){if(x<=segs[i]&&segs[i]>0){const k=x/segs[i];return[R[i][0]+(R[i+1][0]-R[i][0])*k,R[i][1]+(R[i+1][1]-R[i][1])*k]}x-=segs[i]}
+ return R[R.length-1];
+}
+let LEAF={};
+function mapRealHTML(key){
+ return '<div class="mapreal" id="mapreal-'+key+'"></div><div class="mapnote" id="mapnote-'+key+'" style="display:none">'+ic('alert',12)+' Sin conexión al mapa en línea; el avance mostrado es simulado.</div>';
+}
+function initLeaflet(key,p){
+ const el=document.getElementById('mapreal-'+key);
+ if(!el||typeof L==='undefined')return;
+ if(LEAF[key]&&LEAF[key].map){LEAF[key].map.remove();delete LEAF[key]}
+ const prog=p?progPedido(p):0;
+ const map=L.map(el,{scrollWheelZoom:false});
+ map.fitBounds(L.latLngBounds(GEO.RUTA),{padding:[34,34]});
+ let tilesOk=false;
+ const layer=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap'});
+ layer.on('tileload',()=>{tilesOk=true});
+ const showNote=()=>{const n=document.getElementById('mapnote-'+key);if(n)n.style.display='flex'};
+ layer.on('tileerror',showNote);
+ layer.addTo(map);
+ setTimeout(()=>{if(!tilesOk)showNote()},6000);
+ L.polyline(GEO.RUTA,{color:'#f2b33d',weight:4,dashArray:'8 6'}).addTo(map);
+ const mkIcon=(txt,bg,sz)=>L.divIcon({className:'',html:'<div class="mk" style="width:'+sz+'px;height:'+sz+'px;background:'+bg+'">'+txt+'</div>',iconSize:[sz,sz],iconAnchor:[sz/2,sz/2]});
+ L.marker(GEO.A,{icon:mkIcon('A','#2f6bff',26)}).addTo(map).bindTooltip('Recolección');
+ L.marker(GEO.B,{icon:mkIcon('B','#f2b33d',26)}).addTo(map).bindTooltip('Entrega');
+ let drv=null;
+ if(prog>0){
+  drv=L.marker(puntoGeo(prog),{icon:L.divIcon({className:'',html:'<div class="mk" style="width:30px;height:30px;background:#0a1226;border-color:#f2b33d"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#f2b33d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+ICONS.scooter+'</svg></div>',iconSize:[30,30],iconAnchor:[15,15]})}).addTo(map);
+ }
+ LEAF[key]={map,drv,pedidoId:p?p.id:null};
+}
+function updateMapMarkers(){
+ let handled=false;
+ for(const k in LEAF){
+  const e=LEAF[k];if(!e.map)continue;
+  const p=S.pedidos.find(x=>x.id===e.pedidoId);
+  if(p&&p.estado==='en_camino'){
+   if(e.drv){e.drv.setLatLng(puntoGeo(progPedido(p)));handled=true}
+  }else handled=true;
+ }
+ return handled;
+}
+
+function vTracking(){
+ const p=S.pedidos.find(x=>x.id===pedidoSel)||S.pedidos[0];
+ if(!p)return '<div class="empty">Aún no tienes pedidos.<br><br><button class="btn btn-gold btn-sm" onclick="ir(\'home\')">Pedir un mandado</button></div>';
+ const rep=p.repId?repOf(p.repId):null;
+ const prog=progPedido(p);
+ const pasos=['solicitado','en_camino','entregado'];
+ const idx=p.estado==='solicitado'?0:p.estado==='entregado'?2:1;
+ const c=catOf(p.tipo);
+ let extra='';
+ if(p.estado==='solicitado')extra=`<div class="note">Buscando conductor. El operador ya ve tu solicitud en su panel.</div>`;
+ if(rep&&(p.estado==='asignado'||p.estado==='en_camino'))extra=`
+  <div class="card"><h2 class="sec" style="margin-top:0">Tu conductor</h2>
+   <div class="driver"><div class="av">${rep.ini}</div>
+    <div><b>${esc(rep.nom)}</b><small>${ic('star',11)} ${rep.rating} · ${esc(rep.veh)} · Placas ${esc(rep.placas)}</small></div>
+    <span class="badge b-cam" style="margin-left:auto">EN CAMINO</span>
+   </div>
+   <button class="btn btn-ghost btn-sm" onclick="ir('buzon')">${ic('message',12)} Enviar mensaje</button>
+  </div>`;
+ if(p.estado==='entregado')extra=`
+  <div class="card ok-hero">
+   <div class="ck">${ic('check',38)}</div>
+   <h2>¡Entregado con éxito!</h2>
+   <p>Entrega realizada a ${esc(p.cliente)}<br>Hora de entrega: ${hora(p.hist.find(h=>h.e==='entregado')?.ts||Date.now())}</p>
+   ${p.cal?`<p style="margin-top:10px;color:var(--gold2)">Calificaste: ${'★'.repeat(p.cal)}${'☆'.repeat(5-p.cal)}</p>`:`
+   <h2 class="sec">Calificar servicio</h2>
+   <div class="stars" id="stars">${[1,2,3,4,5].map(i=>`<span data-i="${i}" onclick="setStars(${i})">★</span>`).join('')}</div>
+   <button class="btn btn-gold btn-sm" onclick="enviarCal('${p.id}')">Enviar calificación</button>`}
+  </div>`;
+ return `
+ <button class="backl" onclick="ir('home')">← Inicio</button>
+ <div class="card">
+  <div style="display:flex;justify-content:space-between;align-items:center">
+   <b>${ic(c.ic,14)} ${p.id} · ${c.nom}</b>${badgeEstado(p.estado)}
+  </div>
+  <small style="color:var(--mut);display:block;margin-top:6px">${esc(p.desc)}</small>
+  <small style="color:var(--mut);display:block;margin-top:6px">${ic('pin',11)} ${esc(p.rec)}<br>${ic('home',11)} ${esc(p.ent)}</small>
+  <div class="stepper">
+   ${pasos.map((s,i)=>`<div class="step ${i<=idx?'done':''}">${i?'<div class="bar"></div>':''}<div class="dot">${ic(['clipboard','scooter','check'][i],13)}</div>${ESTADOS[s].toUpperCase()}</div>`).join('')}
+  </div>
+  <div class="mapwrap">${window.L?mapRealHTML('cliente'):mapaSVG(p,prog)}</div>
+  <small style="color:var(--mut);display:block;margin-top:6px">Mapa: OpenStreetMap · posición de la unidad simulada</small>
+  <div class="fare-box"><div class="tot"><span>Total</span><span>${money(p.tarifa)}</span></div>
+  <div class="line"><span>Pago</span><span>${esc(p.pago)}</span></div></div>
+  <a class="btn btn-green" id="wa-btn" href="#" onclick="return abrirWA('${p.id}')">${ic('send',13)} Enviar pedido al negocio por WhatsApp</a>
+ </div>
+ ${extra}`;
+}
+function abrirWA(id){
+ const p=S.pedidos.find(x=>x.id===id);if(!p)return false;
+ const c=catOf(p.tipo);
+ const txt='Hola, soy '+p.cliente+'. Mi pedido '+p.id+' ('+c.nom+'): '+p.desc+' | Recolección: '+p.rec+' | Entrega: '+p.ent+' | Total '+money(p.tarifa)+' | Estado: '+ESTADOS[p.estado];
+ const num=(S.cfg.whatsapp||'').replace(/\D/g,'');
+ window.open('https://wa.me/'+num+'?text='+encodeURIComponent(txt),'_blank');
+ return false;
+}
+function setStars(i){starsTmp=i;document.querySelectorAll('#stars span').forEach(s=>s.classList.toggle('on',+s.dataset.i<=i))}
+function enviarCal(id){
+ if(!starsTmp){alert('Toca las estrellas para calificar.');return}
+ const p=S.pedidos.find(x=>x.id===id);if(!p)return;
+ p.cal=starsTmp;starsTmp=0;
+ avisar('operador','star',p.cliente+' calificó el pedido '+p.id+' con '+p.cal+' estrellas');
+ save();render();
+}
+
+function vPedidos(){
+ const list=S.pedidos;
+ return `<button class="backl" onclick="ir('home')">← Inicio</button>
+ <h2 class="sec" style="margin-top:0">Mis pedidos</h2>
+ ${list.length?list.map(p=>{const c=catOf(p.tipo);return `
+  <div class="pedido" onclick="ir('tracking','${p.id}')">
+   <div class="t"><b>${ic(c.ic,14)} ${p.id} · ${c.nom}</b>${badgeEstado(p.estado)}</div>
+   <small>${ic('home',11)} ${esc(p.ent)}<br>${ic('clock',11)} ${hace(p.creado)} · Total ${money(p.tarifa)}</small>
+  </div>`}).join(''):'<div class="empty">Sin pedidos todavía.</div>'}`;
+}
+
+function vBuzon(){
+ marcarLeidos();
+ const mis=S.avisos.filter(a=>a.para===rol);
+ const msgs=S.mensajes;
+ return `<button class="backl" onclick="history.length?ir('${rol==='cliente'?'home':'op'}'):ir('home')">← Volver</button>
+ <h2 class="sec" style="margin-top:0">Bandeja de entrada</h2>
+ ${mis.length?mis.map(a=>`<div class="aviso ${a.leido?'':'unread'}"><div class="ic" style="color:var(--gold)">${ic(a.ic,16)}</div><div>${esc(a.txt)}<small>${hace(a.ts)}</small></div></div>`).join(''):'<div class="empty">Sin avisos.</div>'}
+ <h2 class="sec">Mensajes</h2>
+ <div id="thread">
+ ${msgs.length?msgs.map(m=>`<div class="msg ${m.de===rol?'me':'them'}"><div class="who">${m.de==='cliente'?'Cliente':'Operador'} · ${hace(m.ts)}</div>${esc(m.txt)}</div>`).join(''):'<div class="empty" style="padding:14px">Aún no hay mensajes.</div>'}
+ </div>
+ <div class="row" style="margin-top:8px">
+  <input id="msg-in" placeholder="Escribe un mensaje...">
+  <button class="btn btn-blue btn-sm" style="margin-top:0" onclick="enviarMsg()">Enviar</button>
+ </div>`;
+}
+function enviarMsg(){
+ const el=document.getElementById('msg-in');const t=el.value.trim();if(!t)return;
+ S.mensajes.push({id:Date.now(),de:rol,txt:t,ts:Date.now()});
+ avisar(rol==='cliente'?'operador':'cliente','message','Nuevo mensaje de '+(rol==='cliente'?'cliente':'operador')+': "'+(t.length>40?t.slice(0,40)+'…':t)+'"');
+ save();render();
+}
+
+/* ==================== OPERADOR ==================== */
+function vOp(){
+ const tabs=[['solicitudes','inbox','Solicitudes'],['mapa','map','Mapa'],['zonas','dollar','Zonas y tarifas'],['resumen','chart','Resumen'],['config','settings','Negocio']];
+ let body='';
+ if(opTab==='solicitudes')body=opSolicitudes();
+ if(opTab==='mapa')body=opMapa();
+ if(opTab==='zonas')body=opZonas();
+ if(opTab==='resumen')body=opResumen();
+ if(opTab==='config')body=opConfig();
+ return `<div class="tabs">${tabs.map(t=>`<button class="${opTab===t[0]?'on':''}" onclick="opTab='${t[0]}';render()">${ic(t[1],12)} ${t[2]}</button>`).join('')}</div>${body}`;
+}
+function opSolicitudes(){
+ const list=S.pedidos;
+ if(!list.length)return '<div class="empty">Sin solicitudes. Las nuevas aparecen aquí con su aviso.</div>';
+ return list.map(p=>{const c=catOf(p.tipo);const rep=p.repId?repOf(p.repId):null;const nuevo=p.estado==='solicitado';
+  return `<div class="card">
+   <div style="display:flex;justify-content:space-between;align-items:center">
+    <b>${ic(c.ic,15)} ${c.nom} ${nuevo?'<span class="badge b-nuevo">NUEVO</span>':''}</b>${badgeEstado(p.estado)}
+   </div>
+   <small style="color:var(--mut);display:block;margin-top:6px">${p.id} · ${esc(p.cliente)} · ${hace(p.creado)}</small>
+   <small style="color:var(--mut);display:block;margin-top:4px">${esc(p.desc)}</small>
+   <small style="color:var(--mut);display:block;margin-top:4px">${ic('pin',11)} ${esc(p.rec)}<br>${ic('home',11)} ${esc(p.ent)}</small>
+   <small style="color:var(--gold2);display:block;margin-top:4px;font-weight:700">Total ${money(p.tarifa)} · ${esc(p.pago)}</small>
+   ${rep?`<small style="display:block;margin-top:6px">${ic('scooter',12)} ${esc(rep.nom)} · ${ic('star',11)} ${rep.rating} · ${esc(rep.placas)}</small>`:''}
+   <div class="row">
+    ${p.estado==='solicitado'?`<button class="btn btn-blue btn-sm" onclick="abrirAsignar('${p.id}')">Asignar conductor</button>`:''}
+    ${p.estado==='asignado'?`<button class="btn btn-gold btn-sm" onclick="moverEstado('${p.id}','en_camino')">Iniciar ruta</button>`:''}
+    ${p.estado==='en_camino'?`<button class="btn btn-green btn-sm" onclick="moverEstado('${p.id}','entregado')">Marcar entregado</button>`:''}
+    ${p.estado!=='entregado'&&p.estado!=='cancelado'?`<button class="btn btn-ghost btn-sm" onclick="moverEstado('${p.id}','cancelado')">Cancelar</button>`:''}
+   </div>
+  </div>`}).join('');
+}
+function abrirAsignar(id){
+ pedidoSel=id;
+ document.getElementById('modal-root').innerHTML=`
+ <div class="modal-bg" onclick="if(event.target===this)cerrarModal()">
+  <div class="modal">
+   <h3>Asignación de conductor · ${id}</h3>
+   ${S.reps.map(r=>`<div class="rep" id="rep-${r.id}" onclick="selRep('${r.id}')">
+     <div class="av">${r.ini}</div>
+     <div><b>${esc(r.nom)}</b><small>${ic('star',11)} ${r.rating} · ${esc(r.veh)} · Placas ${esc(r.placas)}</small></div>
+    </div>`).join('')}
+   <button class="btn btn-gold" onclick="confirmarAsignar()">Enviar solicitud al conductor</button>
+   <button class="btn btn-ghost" onclick="cerrarModal()">Cerrar</button>
+  </div>
+ </div>`;
+ window._repSel=null;
+}
+function selRep(id){window._repSel=id;document.querySelectorAll('.rep').forEach(e=>e.classList.remove('sel'));document.getElementById('rep-'+id).classList.add('sel')}
+function cerrarModal(){document.getElementById('modal-root').innerHTML=''}
+function confirmarAsignar(){
+ if(!window._repSel){alert('Elige un conductor.');return}
+ const p=S.pedidos.find(x=>x.id===pedidoSel);if(!p)return;
+ p.repId=window._repSel;p.estado='asignado';p.hist.push({e:'asignado',ts:Date.now()});
+ const r=repOf(p.repId);
+ avisar('cliente','scooter','Pedido '+p.id+' actualizado: conductor asignado, '+r.nom+' ya va por tu mandado.');
+ avisar('operador','check','Oferta aceptada por '+r.nom+' ('+p.id+').');
+ cerrarModal();save();render();
+}
+function moverEstado(id,e){
+ const p=S.pedidos.find(x=>x.id===id);if(!p)return;
+ p.estado=e;p.hist.push({e,ts:Date.now()});
+ if(e==='en_camino'){p.enCaminoTs=Date.now();avisar('cliente','scooter','Pedido '+p.id+' actualizado: tu mandado va en camino.');}
+ if(e==='entregado'){avisar('cliente','check','Pedido '+p.id+' entregado. ¡Gracias por tu preferencia! Califica el servicio.');avisar('operador','dollar','Pago confirmado por '+money(p.tarifa)+' ('+p.id+').');}
+ if(e==='cancelado'){avisar('cliente','alert','Tu pedido '+p.id+' fue cancelado. Escríbenos por el buzón.');}
+ save();render();
+}
+function opMapa(){
+ const act=S.pedidos.filter(p=>p.estado==='en_camino'||p.estado==='asignado');
+ return `<div class="card"><h2 class="sec" style="margin-top:0">Ubicación en tiempo real</h2>
+ <div class="mapwrap">${window.L?mapRealHTML('op'):mapaSVG(null,act.length&&act[0].estado==='en_camino'?progPedido(act[0]):0)}</div>
+ <small style="color:var(--mut);display:block;margin-top:6px">A: punto de recolección · B: punto de entrega · Mapa: OpenStreetMap</small></div>
+ ${act.length?act.map(p=>{const c=catOf(p.tipo);return `<div class="pedido" onclick="opTab='solicitudes';render()"><div class="t"><b>${ic(c.ic,14)} ${p.id}</b>${badgeEstado(p.estado)}</div><small>${ic('scooter',12)} ${p.repId?esc(repOf(p.repId).nom):'sin asignar'} · ${esc(p.ent)}</small></div>`}).join(''):'<div class="empty">Sin unidades en ruta.</div>'}`;
+}
+function opZonas(){
+ return `<div class="card">
+ <h2 class="sec" style="margin-top:0">Zonas y tarifas tuyas</h2>
+ <table class="zonas"><tr><th>Zona</th><th>Tarifa base</th><th>Km prom.</th><th></th></tr>
+ ${S.zonas.map(z=>`<tr>
+  <td><input value="${esc(z.nom)}" onchange="editZona('${z.id}','nom',this.value)"></td>
+  <td><input type="number" min="0" step="1" value="${z.tarifa}" style="width:76px" onchange="editZona('${z.id}','tarifa',this.value)"></td>
+  <td><input type="number" min="0" step="0.5" value="${z.km}" style="width:64px" onchange="editZona('${z.id}','km',this.value)"></td>
+  <td><button class="btn btn-ghost btn-sm" style="margin-top:0;padding:6px 9px" onclick="delZona('${z.id}')">${ic('trash',13)}</button></td>
+ </tr>`).join('')}</table>
+ <button class="btn btn-blue btn-sm" onclick="addZona()">+ Agregar zona</button>
+ <label style="margin-top:16px">Costo por km</label>
+ <div class="row"><input type="number" min="0" step="1" value="${S.cfg.tarifaKm}" id="cfg-km"><button class="btn btn-gold btn-sm" style="margin-top:0" onclick="saveKm()">Guardar</button></div>
+ <div class="note">Los cambios se reflejan al instante en la tarifa que ve el cliente al solicitar.</div>
+ </div>`;
+}
+function editZona(id,f,v){const z=S.zonas.find(x=>x.id===id);if(!z)return;if(f==='nom')z.nom=v;else z[f]=Math.max(0,parseFloat(v)||0);save()}
+function delZona(id){if(S.zonas.length<=1){alert('Debe quedar al menos una zona.');return}S.zonas=S.zonas.filter(z=>z.id!==id);save();render()}
+function addZona(){S.zonas.push({id:'z'+Date.now(),nom:'Nueva zona',tarifa:40,km:3});save();render()}
+function saveKm(){S.cfg.tarifaKm=Math.max(0,parseFloat(document.getElementById('cfg-km').value)||0);save();render()}
+function opResumen(){
+ const hoy=new Date().toDateString();
+ const deHoy=S.pedidos.filter(p=>new Date(p.creado).toDateString()===hoy);
+ const ent=deHoy.filter(p=>p.estado==='entregado');
+ const ing=ent.reduce((s,p)=>s+p.tarifa,0);
+ const califs=S.pedidos.filter(p=>p.cal>0);
+ const prom=califs.length?(califs.reduce((s,p)=>s+p.cal,0)/califs.length).toFixed(1):'-';
+ return `
+ <div class="stat-row">
+  <div class="stat"><b>${deHoy.length}</b><small>Pedidos hoy</small></div>
+  <div class="stat"><b>${ent.length}</b><small>Entregados</small></div>
+  <div class="stat"><b>${money(ing)}</b><small>Ingreso tarifas</small></div>
+ </div>
+ <div class="stat-row">
+  <div class="stat"><b>${S.pedidos.filter(p=>p.estado==='solicitado').length}</b><small>Pendientes</small></div>
+  <div class="stat"><b>${S.pedidos.filter(p=>p.estado==='en_camino').length}</b><small>En ruta</small></div>
+  <div class="stat"><b>${prom}</b><small>Calificación prom.</small></div>
+ </div>
+ <h2 class="sec">Repartidores</h2>
+ ${S.reps.map(r=>`<div class="rep"><div class="av">${r.ini}</div><div><b>${esc(r.nom)}</b><small>${ic('star',11)} ${r.rating} · ${esc(r.veh)} · ${esc(r.placas)}</small></div></div>`).join('')}`;
+}
+function opConfig(){
+ return `<div class="card">
+ <h2 class="sec" style="margin-top:0">Datos del negocio</h2>
+ <label>Nombre del negocio</label><input id="cfg-nom" value="${esc(S.cfg.negocio)}">
+ <label>WhatsApp para recibir pedidos (con código de país)</label><input id="cfg-wa" value="${esc(S.cfg.whatsapp)}" inputmode="tel">
+ <button class="btn btn-gold btn-sm" onclick="saveCfg()">Guardar</button>
+ <div class="note">El cliente ve un botón "Enviar pedido por WhatsApp" que abre el chat del negocio con el detalle del mandado ya escrito.</div>
+ </div>`;
+}
+function saveCfg(){
+ S.cfg.negocio=document.getElementById('cfg-nom').value.trim()||'MandadoYa';
+ S.cfg.whatsapp=document.getElementById('cfg-wa').value.trim();
+ document.getElementById('brand-name').textContent=S.cfg.negocio;
+ document.title=S.cfg.negocio+' · Tu servicio de mandados';
+ save();render();
+}
+
+/* ==================== RENDER ==================== */
+function render(){
+ document.getElementById('sw-cli').classList.toggle('on',rol==='cliente');
+ document.getElementById('sw-ope').classList.toggle('on',rol==='operador');
+ const n=S.avisos.filter(a=>a.para===rol&&!a.leido).length;
+ const bell=document.getElementById('bell-n');
+ bell.style.display=n?'flex':'none';bell.textContent=n;
+ let html='';
+ if(rol==='cliente'){
+  if(vista==='home')html=vHome();
+  else if(vista==='solicitar')html=vSolicitar();
+  else if(vista==='tracking')html=vTracking();
+  else if(vista==='pedidos')html=vPedidos();
+  else if(vista==='buzon')html=vBuzon();
+ }else{
+  if(vista==='buzon')html=vBuzon();else html=vOp();
+ }
+ document.getElementById('app').innerHTML=html;
+ const foot=document.getElementById('foot');
+ if(rol==='cliente'){
+  foot.innerHTML=`
+   <button class="${vista==='home'?'on':''}" onclick="ir('home')"><span class="ic">${ic('home',17)}</span>Inicio</button>
+   <button class="${vista==='pedidos'||vista==='tracking'?'on':''}" onclick="ir('pedidos')"><span class="ic">${ic('package',17)}</span>Pedidos</button>
+   <button class="${vista==='buzon'?'on':''}" onclick="ir('buzon')"><span class="ic">${ic('message',17)}</span>Buzón</button>`;
+ }else{
+  foot.innerHTML=`
+   <button class="${vista!=='buzon'?'on':''}" onclick="ir('op')"><span class="ic">${ic('sliders',17)}</span>Panel</button>
+   <button class="${vista==='buzon'?'on':''}" onclick="ir('buzon')"><span class="ic">${ic('message',17)}</span>Buzón</button>`;
+ }
+ if(vista==='solicitar')calcTarifa();
+ if(window.L){
+  if(document.getElementById('mapreal-cliente')){const p=S.pedidos.find(x=>x.id===pedidoSel)||S.pedidos[0];if(p)initLeaflet('cliente',p)}
+  if(document.getElementById('mapreal-op')){const act=S.pedidos.filter(x=>x.estado==='en_camino'||x.estado==='asignado');initLeaflet('op',act[0]||null)}
+ }
+}
+
+/* refresco del mapa cada 2 s cuando hay unidades en ruta */
+setInterval(()=>{
+ const enRuta=S.pedidos.some(p=>p.estado==='en_camino');
+ if(!enRuta)return;
+ if(updateMapMarkers())return;
+ if((rol==='cliente'&&vista==='tracking')||(rol==='operador'&&opTab==='mapa'&&vista!=='buzon'))render();
+},2000);
+
+/* ==================== ESCENARIOS DE CAPTURA / DEMO ==================== */
+function escenario(nombre){
+ S=baseState();
+ const t=Date.now();
+ const mk=(o)=>{const p=Object.assign({id:'M-'+(S.seq++),tipo:'farmacia',desc:'Medicamentos de la receta: paracetamol 500 mg y jarabe para la tos.',rec:'Farmacia San Pablo, Av. Juárez 120, Centro',ent:'Av. Insurgentes Sur 1873, Col. Guadalupe Inn',zonaId:'z1',pago:'Efectivo contra entrega',cliente:'María López',tel:'5512345678',tarifa:46,km:2,estado:'solicitado',creado:t-2*60000,hist:[{e:'solicitado',ts:t-2*60000}],cal:0,repId:null,enCaminoTs:0},o);S.pedidos.unshift(p);return p};
+ if(nombre==='form'){rol='cliente';vista='solicitar';catSel='farmacia';return}
+ if(nombre==='solicitado'){const p=mk({});avisar('operador','inbox','Solicitud recibida de María López (Farmacia)');rol='cliente';vista='tracking';pedidoSel=p.id;return}
+ if(nombre==='en-camino'){
+  const p=mk({estado:'en_camino',repId:'r1',enCaminoTs:t-45000,hist:[{e:'solicitado',ts:t-8*60000},{e:'asignado',ts:t-6*60000},{e:'en_camino',ts:t-45000}]});
+  avisar('cliente','scooter','Pedido '+p.id+' actualizado: tu mandado va en camino.');
+  avisar('cliente','scooter','Pedido '+p.id+' actualizado: conductor asignado, Carlos Méndez ya va por tu mandado.');
+  avisar('cliente','message','Nuevo mensaje de operador: "¿A qué hora estiman la entrega? Ya voy en ruta."');
+  rol='cliente';vista='tracking';pedidoSel=p.id;return}
+ if(nombre==='entregado'){
+  const p=mk({estado:'entregado',repId:'r1',hist:[{e:'solicitado',ts:t-40*60000},{e:'asignado',ts:t-35*60000},{e:'en_camino',ts:t-30*60000},{e:'entregado',ts:t-3*60000}]});
+  rol='cliente';vista='tracking';pedidoSel=p.id;return}
+ if(nombre==='operador'){
+  mk({});mk({id:'M-1002',tipo:'docs',desc:'Sobre con contrato para firmar.',rec:'Notaría 12, Calle 5 de Mayo 40',ent:'Oficinas Arquímedes 200, piso 3',estado:'en_camino',repId:'r2',enCaminoTs:t-30000,cliente:'Jorge Camacho',creado:t-12*60000,hist:[{e:'solicitado',ts:t-12*60000},{e:'asignado',ts:t-10*60000},{e:'en_camino',ts:t-30000}]});
+  mk({id:'M-1003',tipo:'frescos',desc:'1 kg de tomate, 2 aguacates y un manojo de cilantro.',rec:'Mercado Hidalgo, puesto 8',ent:'Calle Morelos 56, Centro',estado:'entregado',repId:'r3',cliente:'Ana Torres',creado:t-80*60000,cal:5,hist:[{e:'solicitado',ts:t-80*60000},{e:'entregado',ts:t-50*60000}]});
+  avisar('operador','inbox','Solicitud recibida de María López (Farmacia)');
+  avisar('operador','message','Nuevo mensaje de cliente: "¿A qué hora estiman la entrega?"');
+  avisar('operador','dollar','Pago confirmado por $46.00 (M-1003).');
+  rol='operador';vista='op';opTab='solicitudes';return}
+ if(nombre==='zonas'){rol='operador';vista='op';opTab='zonas';return}
+ if(nombre==='asignar'){escenario('operador');window._openAssign=true;return}
+ if(nombre==='mapa'){
+  mk({id:'M-1002',tipo:'docs',desc:'Sobre con contrato para firmar.',rec:'Notaría 12, Calle 5 de Mayo 40',ent:'Oficinas Arquímedes 200, piso 3',estado:'en_camino',repId:'r2',enCaminoTs:t-60000,cliente:'Jorge Camacho',creado:t-12*60000,hist:[{e:'solicitado',ts:t-12*60000}]});
+  rol='operador';vista='op';opTab='mapa';return}
+ if(nombre==='buzon'){
+  mk({estado:'en_camino',repId:'r1',enCaminoTs:t-45000,hist:[{e:'solicitado',ts:t-8*60000}]});
+  avisar('cliente','message','Nuevo mensaje de operador: "¿A qué hora estiman la entrega?"');
+  avisar('cliente','scooter','Pedido M-1001 actualizado: conductor asignado, Carlos Méndez en ruta.');
+  avisar('cliente','dollar','Pago confirmado por $46.00.');
+  S.mensajes.push({id:1,de:'cliente',txt:'¿A qué hora estiman la entrega?',ts:t-4*60000});
+  S.mensajes.push({id:2,de:'operador',txt:'Hola, Carlos ya va en ruta. Aproximadamente 12 minutos.',ts:t-3*60000});
+  rol='cliente';vista='buzon';return}
+ rol='cliente';vista='home';
+}
+
+/* ==================== ARRANQUE ==================== */
+load();
+const m=location.hash.match(/esc=([a-z-]+)/);
+if(m){escenario(m[1])}else{document.getElementById('brand-name').textContent=S.cfg.negocio}
+render();
+if(window._openAssign){const p=S.pedidos.find(x=>x.estado==='solicitado');if(p)abrirAsignar(p.id)}
+</script>
+</body>
+</html>
